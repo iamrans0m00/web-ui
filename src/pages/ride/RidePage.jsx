@@ -4,7 +4,7 @@ import { useRideDisplay, waitNextTick } from "incyclist-services";
 
 import NativeUiService from "../../bindings/native-ui";
 import { CyclingModeIndication, DialogLauncher } from "../../components/molecules";
-import { usePageLogger, useKey, useUnmountEffect } from "../../hooks";
+import { usePageLogger, useKey, useUnmountEffect, useRoadFeel } from "../../hooks";
 import { PAGE_ID, cameraSound, WorkoutRidePage } from "./workout/WorkoutRidePage";
 import { FollowRouteRidePage } from "./follow-route";
 import { copyPropsExcluding } from "../../utils";
@@ -18,10 +18,10 @@ import { ActiveRideSettings } from "../../components/modules/Ride/settings";
 export const RidePage = ({simulate}) => {
 
     const ride = useRideDisplay();
-
     const [state, setState] = useState({ state: 'Idle' });
     const [initState, setInitState] = useState(null);
     const [pageState, setPageState] = useState(null);
+    useRoadFeel(initState);
     const [logger, closePageLogger] = usePageLogger(PAGE_ID, pageState);
 
 

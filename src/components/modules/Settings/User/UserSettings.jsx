@@ -21,6 +21,7 @@ export const ContentArea = styled.div`
     padding:1vw;
     top:0;
     left:0;
+    overflow-y: auto;
     background: ${props => props.background || props.theme.dialogContent.background || 'white'};
 `;
 
@@ -181,9 +182,9 @@ export const UserSettingsView = ( { imageUrl, username, weight, ftp, units, unit
             onChangeUnits(newUnits)
     }
 
-    const setRfMode = (v) => { if (onChangeRfMode) onChangeRfMode(v) }
-    const setRfSurface = (v) => { if (onChangeRfSurface) onChangeRfSurface(v) }
-    const setRfIntensity = (v) => { if (onChangeRfIntensity) onChangeRfIntensity(v) }
+    const setRfMode = (v) => { if (onChangeRfMode && typeof onChangeRfMode === 'function') onChangeRfMode(v) }
+    const setRfSurface = (v) => { if (onChangeRfSurface && typeof onChangeRfSurface === 'function') onChangeRfSurface(v) }
+    const setRfIntensity = (v) => { if (onChangeRfIntensity && typeof onChangeRfIntensity === 'function') onChangeRfIntensity(v) }
 
     const common = {labelPosition:'before', labelWidth:'10ch' }
     const surfaceLabel = rfMode === 'manual' ? 'Surface' : 'Fallback'
