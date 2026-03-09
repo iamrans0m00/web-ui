@@ -1,14 +1,15 @@
 import React from 'react';
 import {clone} from '../../../../utils/coding'
-import { useDeviceConfiguration } from 'incyclist-services';
+import { useDeviceConfiguration, useUserSettings } from 'incyclist-services';
 import { GearSettingsView }  from './GearSettingsView';
 import { EventLogger } from 'gd-eventlog';
 
+const DEFAULT_ROAD_FEEL = { mode: 'auto', surface: 'Road', intensity: 100 }
 
-export class GearSettings extends React.PureComponent { 
+export class GearSettings extends React.PureComponent {
 
     constructor() {
-        
+
         super()
         this.state={
             mounted: false,
@@ -18,29 +19,45 @@ export class GearSettings extends React.PureComponent {
         this.logger = new EventLogger('GearSettings')
     }
 
+    _getHasRoadFeel() {
+        try {
+            const adapter = this.config?.getSelected?.('control')
+            return typeof adapter?.setRoadFeel === 'function'
+        } catch {
+            return false
+        }
+    }
+
     componentDidMount() {
         try {
             this.config = useDeviceConfiguration()
+            this.userSettings = useUserSettings()
             this.config.on('mode-changed', this.configChangedHandler)
-    
+
             //it is dafe to assume that the config was already initialized
             //but just to be sure ....
             if (!this.config.isInitialized()) {
-    
+
             }
             else {
                 const {udid,mode,settings,options} = this.config.getModeSettings()??{}
-                
+
+                const rf = this.userSettings.getValue('preferences.roadFeel', DEFAULT_ROAD_FEEL)
+                const rfMode = rf?.mode ?? 'auto'
+                const rfSurface = rf?.surface ?? 'Road'
+                const rfIntensity = rf?.intensity ?? 100
+                const hasRoadFeel = this._getHasRoadFeel()
+
                 const mounted = true;
-                this.setState({udid,settings,mode,options,mounted})
+                this.setState({udid,settings,mode,options,mounted,hasRoadFeel,rfMode,rfSurface,rfIntensity})
                 this.logger.set({udid})
             }
-    
+
         }
         catch(err) {
             this.logger.logEvent( {message:'component error', error:err.message, stack:err.stack})
         }
-        
+
     }
 
     componentWillUnmount() {
@@ -54,7 +71,8 @@ export class GearSettings extends React.PureComponent {
     onConfigChanged(udid,mode,settings) {
         // React does not recognize if changes within the settings object were made
         // therefore we use tsLastChange to enfore re-render
-        this.setState({udid,mode,settings, tsLastChange:Date.now()}) 
+        const hasRoadFeel = this._getHasRoadFeel()
+        this.setState({udid,mode,settings,hasRoadFeel,tsLastChange:Date.now()})
     }
 
     onChangeMode(mode) {
@@ -68,26 +86,49 @@ export class GearSettings extends React.PureComponent {
         this.logger.logEvent( {message:'cycling mode property changed',mode,property,value,eventSource:'user'})
 
         let updatedSettings = settings? clone(settings) : {}
-        
+
         updatedSettings[property] = value;
         this.config.setModeSettings(udid,mode,updatedSettings)
     }
 
+    onChangeRfMode(mode) {
+        this.userSettings.set('preferences.roadFeel.mode', mode)
+        this.setState({rfMode: mode})
+    }
+
+    onChangeRfSurface(surface) {
+        this.userSettings.set('preferences.roadFeel.surface', surface)
+        this.setState({rfSurface: surface})
+    }
+
+    onChangeRfIntensity(intensity) {
+        this.userSettings.set('preferences.roadFeel.intensity', intensity)
+        this.setState({rfIntensity: intensity})
+    }
+
     render() {
-        const {settings,mode,options} = this.state
+        const {settings,mode,options,hasRoadFeel,rfMode,rfSurface,rfIntensity} = this.state
 
         const props = {
             disabled:false,
             mode,
             settings,
             options,
+            hasRoadFeel,
+            rfMode,
+            rfSurface,
+            rfIntensity,
             onChangeMode: this.onChangeMode.bind(this),
-            onChangeSetting: this.onChangeSetting.bind(this)
+            onChangeSetting: this.onChangeSetting.bind(this),
+            onChangeRfMode: this.onChangeRfMode.bind(this),
+            onChangeRfSurface: this.onChangeRfSurface.bind(this),
+            onChangeRfIntensity: this.onChangeRfIntensity.bind(this),
         }
         return (
             <GearSettingsView {...props} />
         )
-        
+
     }
 }
+
 

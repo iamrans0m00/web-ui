@@ -1,6 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import { Property } from '../../../molecules/Settings';
+import { EditNumber, SingleSelect } from '../../../atoms';
 import { EventLogger } from 'gd-eventlog';
 import { AppThemeProvider } from '../../../../theme';
 
@@ -38,7 +39,7 @@ const Label = (props) => {
         </div>
     )
 }
-    
+
 const Description = styled.div`
     font-size: 1vh;
     display: flex;
@@ -55,6 +56,25 @@ const Header = styled.h2`
     font-size: 2vh;
 `
 
+const SectionHeader = styled.h3`
+    font-size: 1.6vh;
+    margin: 0.8em 0 0.3em 0;
+    padding: 0;
+    color: ${props => props.theme?.dialogContent?.text || '#aaa'};
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid ${props => props.theme?.dialogContent?.border || '#444'};
+    padding-bottom: 0.3em;
+`;
+
+const SURFACE_OPTIONS = [
+    'Road', 'CobblestoneHard', 'CobblestoneEasy', 'BrickRoad',
+    'Gravel', 'GravelLight', 'GravelDeep', 'WoodenPlanks',
+    'Ice', 'Snow', 'Off',
+];
+
+const MODE_OPTIONS = ['auto', 'manual'];
+
 
 export class GearSettingsView extends React.Component {
 
@@ -66,8 +86,8 @@ export class GearSettingsView extends React.Component {
 
     }
 
-    onChangeMode(mode) {    
-        try {    
+    onChangeMode(mode) {
+        try {
             this.logger.logEvent( {message: 'list item selected',list:'mode',option: mode, eventSource:'user'})
 
             if (this.props.onChangeMode)
@@ -89,8 +109,10 @@ export class GearSettingsView extends React.Component {
     }
 
     render() {
-        const {disabled, mode, options=[],settings,logger} = this.props??{};
-        
+        const {disabled, mode, options=[],settings,logger,
+               hasRoadFeel, rfMode='auto', rfSurface='Road', rfIntensity=100,
+               onChangeRfMode, onChangeRfSurface, onChangeRfIntensity} = this.props??{};
+
         const selected = mode
         const selectedMode = options?.find( o=> o?.getName()===selected)
         const properties = selectedMode?.getProperties() ?? [];
@@ -100,24 +122,27 @@ export class GearSettingsView extends React.Component {
             if (virtShift && !this.virtShiftInfoShown) {
                 this.logger.logEvent({message:'Virtual Shifting options: ',virtshiftOpts: virtShift.options.map(o=>o.key??o).join(',')})
                 this.virtShiftInfoShown = true
-                
+
             }
         }
         catch {}
-        
-        if (disabled || !mode ) 
+
+        if (disabled || !mode )
             return null;
-        
+
+        const rfCommon = {labelPosition:'before', labelWidth:'10ch'}
+        const surfaceLabel = rfMode === 'manual' ? 'Surface' : 'Fallback'
+
         return(
             <AppThemeProvider>
             <ContentArea>
                 <div><Header>Bike Preference</Header></div>
                 <ModeSelection>
                     <Label>Mode</Label>
-                    <select name='mode' id='mode' value={selected} onChange={ (e)=>this.onChangeMode(e.target.value)} > 
-                    {options.map( (o,index) => 
+                    <select name='mode' id='mode' value={selected} onChange={ (e)=>this.onChangeMode(e.target.value)} >
+                    {options.map( (o,index) =>
                         <option key={index} value={o?.getName()} label={o?.getName()} />
-                            
+
                     )}
                     </select>
                 </ModeSelection>
@@ -125,10 +150,19 @@ export class GearSettingsView extends React.Component {
                     {selectedMode? selectedMode.getDescription() : null}
                 </Description>
 
-                {properties.map( (p,index) => 
-                    <div key={index}> 
+                {properties.map( (p,index) =>
+                    <div key={index}>
                         <Property property={p} noLog logger={logger}value={(settings? settings[p.key]:undefined) || p.default} settings={settings} onChange={ (p,value) => this.onSettingsChanged(p,value)} />
                     </div>
+                )}
+
+                {hasRoadFeel && (
+                    <>
+                        <SectionHeader>Road Feel</SectionHeader>
+                        <SingleSelect label='Mode' onValueChange={ (v) => { if (typeof onChangeRfMode === 'function') onChangeRfMode(v) }} options={MODE_OPTIONS} selected={rfMode} {...rfCommon} />
+                        <SingleSelect label={surfaceLabel} onValueChange={ (v) => { if (typeof onChangeRfSurface === 'function') onChangeRfSurface(v) }} options={SURFACE_OPTIONS} selected={rfSurface} {...rfCommon} />
+                        <EditNumber label='Intensity' onValueChange={ (v) => { if (typeof onChangeRfIntensity === 'function') onChangeRfIntensity(v) }} digits={0} min={0} max={100} value={rfIntensity} unit='%' {...rfCommon} />
+                    </>
                 )}
 
                 <div></div>
