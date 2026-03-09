@@ -21,8 +21,15 @@ export class GearSettings extends React.PureComponent {
 
     _getHasRoadFeel() {
         try {
+            // Hardware must support road feel
             const adapter = this.config?.getSelected?.('control')
-            return typeof adapter?.setRoadFeel === 'function'
+            if (typeof adapter?.setRoadFeel !== 'function') return false
+            // Road feel is only meaningful in SIM (slope simulation) mode.
+            // In ERG mode the trainer targets a power watt, not a route surface.
+            // In PowerMeter mode there is no active trainer control at all.
+            const {mode, options} = this.config.getModeSettings() ?? {}
+            const selectedMode = options?.find(o => o?.getName() === mode)
+            return selectedMode?.isSIM?.() === true
         } catch {
             return false
         }
