@@ -13,6 +13,7 @@ import { VideoRidePage } from "./video/VideoPage";
 import { MainArea } from "./atoms";
 import { Center, Loader } from "../../components/atoms";
 import { ActiveRideSettings } from "../../components/modules/Ride/settings";
+import DiagnosticPanel from '../../components/modules/Ride/diagnostic/DiagnosticPanel';
 
 
 export const RidePage = ({simulate}) => {
@@ -315,7 +316,8 @@ export const RidePage = ({simulate}) => {
         {key: 'ArrowUp',    handler:(event)=>{ride.onArrowKey(event)}},
         {key: 'ArrowDown',  handler:(event)=>{ride.onArrowKey(event)}},
         {key: 'ArrowLeft',  handler:(event)=>{ride.onArrowKey(event)}},
-        {key: 'ArrowRight', handler:(event)=>{ride.onArrowKey(event)}}
+        {key: 'ArrowRight', handler:(event)=>{ride.onArrowKey(event)}},
+        {key: {code:'KeyT', ctrlKey:true, shiftKey:true}, handler:()=>openDialog(DiagnosticPanel, {onESC:closeDialog}) }
     ]
 
 
