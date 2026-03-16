@@ -13,7 +13,8 @@ export class GearSettings extends React.PureComponent {
         super()
         this.state={
             mounted: false,
-            settings:{}
+            settings:{},
+            drivetrainConfig: null
         }
         this.configChangedHandler = this.onConfigChanged.bind(this)
         this.logger = new EventLogger('GearSettings')
@@ -55,8 +56,15 @@ export class GearSettings extends React.PureComponent {
                 const rfIntensity = rf?.intensity ?? 100
                 const hasRoadFeel = this._getHasRoadFeel()
 
+                const drivetrainConfig = this.userSettings.getValue('preferences.drivetrainConfig', {
+                    type: '1x',
+                    chainrings: [34],
+                    cassette: [11, 13, 15, 17, 19, 21, 23, 25, 27, 30, 32, 34],
+                    synchroShift: false
+                })
+
                 const mounted = true;
-                this.setState({udid,settings,mode,options,mounted,hasRoadFeel,rfMode,rfSurface,rfIntensity})
+                this.setState({udid,settings,mode,options,mounted,hasRoadFeel,rfMode,rfSurface,rfIntensity,drivetrainConfig})
                 this.logger.set({udid})
             }
 
@@ -149,8 +157,74 @@ export class GearSettings extends React.PureComponent {
         }
     }
 
+    onChangeDrivetrainType(type) {
+        const config = {...this.state.drivetrainConfig}
+        config.type = type
+        if (type === '1x') config.chainrings = [config.chainrings[0] || 34]
+        else if (type === '2x') config.chainrings = [config.chainrings[0] || 50, config.chainrings[1] || 34]
+        else if (type === '3x') config.chainrings = [config.chainrings[0] || 50, config.chainrings[1] || 39, config.chainrings[2] || 30]
+        this.userSettings.set('preferences.drivetrainConfig', config)
+        this.setState({drivetrainConfig: config})
+    }
+
+    onChangeChainring(index, value) {
+        const config = {...this.state.drivetrainConfig}
+        config.chainrings = [...config.chainrings]
+        config.chainrings[index] = parseInt(value) || 0
+        config.chainrings.sort((a, b) => b - a)
+        this.userSettings.set('preferences.drivetrainConfig', config)
+        this.setState({drivetrainConfig: config})
+    }
+
+    onChangeCassette(preset) {
+        const config = {...this.state.drivetrainConfig}
+        if (preset === 'Custom') {
+            config.cassettePreset = 'Custom'
+        } else {
+            config.cassettePreset = preset
+            config.cassette = this._getCassetteFromPreset(preset)
+        }
+        this.userSettings.set('preferences.drivetrainConfig', config)
+        this.setState({drivetrainConfig: config})
+    }
+
+    onChangeCustomCog(index, value) {
+        const config = {...this.state.drivetrainConfig}
+        config.cassette = [...config.cassette]
+        config.cassette[index] = parseInt(value) || 0
+        config.cassette.sort((a, b) => a - b)
+        this.userSettings.set('preferences.drivetrainConfig', config)
+        this.setState({drivetrainConfig: config})
+    }
+
+    onChangeSynchroShift(value) {
+        const config = {...this.state.drivetrainConfig}
+        config.synchroShift = value === true || value === 'true' || value === 'On'
+        this.userSettings.set('preferences.drivetrainConfig', config)
+        this.setState({drivetrainConfig: config})
+    }
+
+    _getCassetteFromPreset(presetLabel) {
+        const PRESETS = {
+            '11-28T 11-speed': [11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 28],
+            '11-32T 11-speed': [11, 12, 13, 14, 16, 18, 20, 22, 25, 28, 32],
+            '11-34T 11-speed': [11, 13, 15, 17, 19, 21, 23, 25, 27, 30, 34],
+            '11-28T 12-speed': [11, 12, 13, 14, 15, 16, 17, 19, 21, 23, 25, 28],
+            '11-34T 12-speed': [11, 13, 15, 17, 19, 21, 23, 25, 27, 30, 32, 34],
+            '11-36T 12-speed': [11, 13, 15, 17, 19, 21, 24, 27, 30, 33, 35, 36],
+            '10-36T 12-speed': [10, 12, 14, 16, 18, 21, 24, 28, 30, 33, 35, 36],
+            '10-44T 12-speed': [10, 12, 14, 16, 18, 21, 24, 28, 32, 36, 40, 44],
+            '10-52T 12-speed': [10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 52],
+            '11-42T 10-speed': [11, 13, 15, 18, 22, 26, 30, 34, 38, 42],
+            '11-36T 10-speed': [11, 13, 15, 17, 19, 21, 24, 28, 32, 36],
+        }
+        return PRESETS[presetLabel] || [11, 13, 15, 17, 19, 21, 23, 25, 27, 30, 32, 34]
+    }
+
     render() {
-        const {settings,mode,options,hasRoadFeel,rfMode,rfSurface,rfIntensity} = this.state
+        const {settings,mode,options,hasRoadFeel,rfMode,rfSurface,rfIntensity,drivetrainConfig} = this.state
+
+        const showDrivetrain = settings?.virtshift === 'Natural'
 
         const props = {
             disabled:false,
@@ -161,11 +235,18 @@ export class GearSettings extends React.PureComponent {
             rfMode,
             rfSurface,
             rfIntensity,
+            showDrivetrain,
+            drivetrainConfig,
             onChangeMode: this.onChangeMode.bind(this),
             onChangeSetting: this.onChangeSetting.bind(this),
             onChangeRfMode: this.onChangeRfMode.bind(this),
             onChangeRfSurface: this.onChangeRfSurface.bind(this),
             onChangeRfIntensity: this.onChangeRfIntensity.bind(this),
+            onChangeDrivetrainType: this.onChangeDrivetrainType.bind(this),
+            onChangeChainring: this.onChangeChainring.bind(this),
+            onChangeCassette: this.onChangeCassette.bind(this),
+            onChangeCustomCog: this.onChangeCustomCog.bind(this),
+            onChangeSynchroShift: this.onChangeSynchroShift.bind(this),
         }
         return (
             <GearSettingsView {...props} />

@@ -67,6 +67,14 @@ const SectionHeader = styled.h3`
     padding-bottom: 0.3em;
 `;
 
+const CASSETTE_PRESETS = [
+    '11-28T 11-speed', '11-32T 11-speed', '11-34T 11-speed',
+    '11-28T 12-speed', '11-34T 12-speed', '11-36T 12-speed',
+    '10-36T 12-speed', '10-44T 12-speed', '10-52T 12-speed',
+    '11-42T 10-speed', '11-36T 10-speed',
+    'Custom'
+]
+
 const SURFACE_OPTIONS = [
     'Concrete', 'CattleGrid', 'CobblestonesHard', 'CobblestonesSoft',
     'BrickRoad', 'OffRoad', 'Gravel', 'Ice', 'WoodenBoards', 'Off',
@@ -110,7 +118,9 @@ export class GearSettingsView extends React.Component {
     render() {
         const {disabled, mode, options=[],settings,logger,
                hasRoadFeel, rfMode='auto', rfSurface='Concrete', rfIntensity=100,
-               onChangeRfMode, onChangeRfSurface, onChangeRfIntensity} = this.props??{};
+               onChangeRfMode, onChangeRfSurface, onChangeRfIntensity,
+               showDrivetrain, drivetrainConfig,
+               onChangeDrivetrainType, onChangeChainring, onChangeCassette, onChangeCustomCog, onChangeSynchroShift} = this.props??{};
 
         const selected = mode
         const selectedMode = options?.find( o=> o?.getName()===selected)
@@ -153,6 +163,42 @@ export class GearSettingsView extends React.Component {
                     <div key={index}>
                         <Property property={p} noLog logger={logger}value={(settings? settings[p.key]:undefined) || p.default} settings={settings} onChange={ (p,value) => this.onSettingsChanged(p,value)} />
                     </div>
+                )}
+
+                {showDrivetrain && drivetrainConfig && (
+                    <>
+                        <SectionHeader>Drivetrain</SectionHeader>
+                        <SingleSelect label='Type' options={['1x', '2x', '3x']}
+                            selected={drivetrainConfig.type}
+                            onValueChange={(v) => onChangeDrivetrainType(v)}
+                            {...rfCommon} />
+
+                        {drivetrainConfig.chainrings?.map((ring, i) => (
+                            <EditNumber key={`chainring-${i}`}
+                                label={drivetrainConfig.chainrings.length > 1 ? `Chainring ${i+1}` : 'Chainring'}
+                                value={ring} min={20} max={60} digits={0}
+                                onValueChange={(v) => onChangeChainring(i, v)}
+                                unit='T' {...rfCommon} />
+                        ))}
+
+                        <SingleSelect label='Cassette' options={CASSETTE_PRESETS}
+                            selected={drivetrainConfig.cassettePreset || 'Custom'}
+                            onValueChange={(v) => onChangeCassette(v)}
+                            {...rfCommon} />
+
+                        {(drivetrainConfig.cassettePreset === 'Custom' || !drivetrainConfig.cassettePreset) && (
+                            <div style={{fontSize: '1.2vh', marginTop: '0.5em', marginBottom: '0.5em'}}>
+                                <div style={{marginBottom: '0.3em'}}>Cog teeth: {drivetrainConfig.cassette?.join(', ')}</div>
+                            </div>
+                        )}
+
+                        {drivetrainConfig.type !== '1x' && (
+                            <SingleSelect label='Synchro Shift' options={['Off', 'On']}
+                                selected={drivetrainConfig.synchroShift ? 'On' : 'Off'}
+                                onValueChange={(v) => onChangeSynchroShift(v)}
+                                {...rfCommon} />
+                        )}
+                    </>
                 )}
 
                 {hasRoadFeel && (
