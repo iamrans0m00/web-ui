@@ -38,13 +38,16 @@ export default defineConfig(({ command}) => {
         //'fs': path.resolve(__dirname, 'src/mocks/empty.js'),
         '@': path.resolve(__dirname, './src'),
           // 4. Ensure the alias points to the EXACT entry file
+        // Ensure vite-plugin-node-polyfills shims resolve correctly when bundling
+        // packages (like incyclist-devices) located outside the project root.
+        'vite-plugin-node-polyfills/shims/buffer':  path.resolve(__dirname, 'node_modules/vite-plugin-node-polyfills/shims/buffer'),
+        'vite-plugin-node-polyfills/shims/global':  path.resolve(__dirname, 'node_modules/vite-plugin-node-polyfills/shims/global'),
+        'vite-plugin-node-polyfills/shims/process': path.resolve(__dirname, 'node_modules/vite-plugin-node-polyfills/shims/process'),
       }
     },
     define: {
       // Defines __dirname as the current directory URL in the browser
       '__dirname': JSON.stringify(process.cwd())
-      // You might also need this for process.env.NODE_ENV if it causes errors
-      //'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development')
     },
     build: {
       // 4. Folder to be zipped for your clients
@@ -109,7 +112,8 @@ export default defineConfig(({ command}) => {
         config.optimizeDeps =  {
             ...prevOptimizeDeps,
             exclude: ['incyclist-devices']
-        }        
+        }
+
     }
 
   return config

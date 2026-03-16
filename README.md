@@ -87,8 +87,32 @@ In the [src](.src) directory, you find the following main folders:
 
 - As the UI was originally intended to be running on TV's the CSS is currently optimized for TV and in most cases I use `vw` and `vh` to indicated sized of components or text elements. 
 
-- To avoid app crashes due to unhandled expections, use the `<ErrorBoundary>` component at least on module level. 
+- To avoid app crashes due to unhandled expections, use the `<ErrorBoundary>` component at least on module level.
 
 - Any user interaction should be logged, so that problems can be easier reproduced.
 
 - Don't log any personal data (name, email, ....)
+
+---
+
+## Feature additions
+
+### Road Feel (Tacx Neo)
+
+| File | Description |
+|------|-------------|
+| `src/hooks/useRoadFeel.js` | React hook — subscribes to `observer 'surface-change'`, resolves settings via IPC, calls `adapter.setRoadFeel()` |
+| `src/pages/ride/RidePage.jsx` | Calls `useRoadFeel()` so it runs for all ride types |
+| `src/components/modules/Settings/User/UserSettings.jsx` | Road Feel section: Mode (auto/manual), Surface, Intensity (%) |
+
+**How it works:**
+When a GPX ride is active, `RouteDisplayService` emits `surface-change` events as the rider
+moves through sections with different road surfaces. The `useRoadFeel` hook receives these via the
+ride observer, calls `window.electron.roadFeel.resolve(surfaceName)` to apply user preferences
+(auto/manual mode, intensity), then calls `adapter.setRoadFeel()` on the Tacx Neo.
+
+**Build note:**
+`incyclist-services` and `incyclist-devices` must be linked from local forks (not npm) because
+`surface-change` and `setRoadFeel` are not yet published. See
+[`desktop-1/src/features/road-feel/INTEGRATION.md`](../desktop-1/src/features/road-feel/INTEGRATION.md)
+for the full setup.

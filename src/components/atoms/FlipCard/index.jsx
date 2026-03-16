@@ -11,10 +11,8 @@ const Card = styled.div`
     perspective: 1000px; /* Remove this if you don't want the 3D effect */
     
     &:hover {
-        transform: ${props=> props.disableFlip ? undefined: 'rotateY(180deg)'};
-        border-style: solid;
-        border-width: 5px;
-        border-color: white;
+        outline: 5px solid white;
+        outline-offset: -5px;
     }
 ` 
 
@@ -62,13 +60,7 @@ const Back = styled.div`
     -webkit-backface-visibility: hidden; /* Safari */
     backface-visibility: hidden;
     background: ${props => props.background};
-    transform: rotateY(-180deg);
-
-
-` 
-
-const Rotated = styled.div`
-    transform: rotateY(-180deg);
+    transform: rotateY(180deg);
 ` 
 
 export const FlipCard = ( {children, padding,hidden=false,delay=1000, cardId, logData={},flipOnClick=false, noAutoFlip, width, height,background, onFlipped})=>{
@@ -161,10 +153,7 @@ export const FlipCard = ( {children, padding,hidden=false,delay=1000, cardId, lo
                 {children[0]}
             </Front>
             <Back background={background} >
-                <Rotated>
-                    {children[1]}
-                </Rotated>
-                
+                {children[1]}
             </Back>
         </CardInner>
     </Card>

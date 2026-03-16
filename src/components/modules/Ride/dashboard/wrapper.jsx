@@ -14,9 +14,9 @@ export const DynamicRideDashboard = ({zIndex,scheme='light',top,left,width,heigh
     const service = useActivityRide()
 
 
-    const onActivityData = useCallback(() => { 
+    const onActivityData = useCallback(() => {
         const update = service.getDashboardDisplayProperties()
-        setItems(update)        
+        setItems(update)
     },[service])
 
 
@@ -49,7 +49,7 @@ export const DynamicRideDashboard = ({zIndex,scheme='light',top,left,width,heigh
             refObserver.current.off('data', onActivityData)
     })
 
-    
+
     const position = {top,left,width,height,zIndex}
 
     if ( !refObserver.current)  {
@@ -61,11 +61,11 @@ export const DynamicRideDashboard = ({zIndex,scheme='light',top,left,width,heigh
         return null;
     }
 
-    const rows = items[0].data.length 
+    const rows = items[0].data.length
 
-    
+
     return (
-        <RideDashboard 
+        <RideDashboard
             className='dashboard'
             items={items}
             rows={rows}

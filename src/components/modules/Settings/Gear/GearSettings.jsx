@@ -4,7 +4,7 @@ import { useDeviceConfiguration, useUserSettings } from 'incyclist-services';
 import { GearSettingsView }  from './GearSettingsView';
 import { EventLogger } from 'gd-eventlog';
 
-const DEFAULT_ROAD_FEEL = { mode: 'auto', surface: 'Road', intensity: 100 }
+const DEFAULT_ROAD_FEEL = { mode: 'auto', surface: 'Concrete', intensity: 100 }
 
 export class GearSettings extends React.PureComponent {
 
@@ -101,16 +101,52 @@ export class GearSettings extends React.PureComponent {
     onChangeRfMode(mode) {
         this.userSettings.set('preferences.roadFeel.mode', mode)
         this.setState({rfMode: mode})
+        // When switching to manual, apply the configured surface immediately
+        if (mode === 'manual') {
+            this._applyRoadFeel(this.state.rfSurface, this.state.rfIntensity)
+        }
     }
 
     onChangeRfSurface(surface) {
         this.userSettings.set('preferences.roadFeel.surface', surface)
         this.setState({rfSurface: surface})
+        this._applyRoadFeel(surface, this.state.rfIntensity)
     }
 
     onChangeRfIntensity(intensity) {
         this.userSettings.set('preferences.roadFeel.intensity', intensity)
         this.setState({rfIntensity: intensity})
+        this._applyRoadFeel(this.state.rfSurface, intensity)
+    }
+
+    _applyRoadFeel(surfaceName, intensity) {
+        try {
+            const adapter = this.config?.getSelected?.('control')
+            this.logger.logEvent({
+                message: 'applyRoadFeel',
+                surfaceName,
+                intensity,
+                hasAdapter: !!adapter,
+                hasSetRoadFeel: typeof adapter?.setRoadFeel,
+                adapterName: adapter?.getName?.(),
+            })
+            if (!adapter || typeof adapter.setRoadFeel !== 'function') return
+
+            // Values must match Tacx Neo protocol (page 0xFC / pycycling RoadSurface enum)
+            const SURFACE_VALUES = {
+                Off: 0, Concrete: 1, CattleGrid: 2, CobblestonesHard: 3,
+                CobblestonesSoft: 4, BrickRoad: 5, OffRoad: 6, Gravel: 7,
+                Ice: 8, WoodenBoards: 9,
+            }
+
+            const surfaceVal = SURFACE_VALUES[surfaceName] ?? 1
+            this.logger.logEvent({message: 'calling setRoadFeel', surface: surfaceVal, intensity: intensity ?? 100})
+            adapter.setRoadFeel(surfaceVal, intensity ?? 100)
+                .then(ok => this.logger.logEvent({message: 'setRoadFeel result', ok}))
+                .catch(err => this.logger.logEvent({message: 'setRoadFeel error', error: err?.message}))
+        } catch (err) {
+            this.logger.logEvent({message: 'applyRoadFeel exception', error: err?.message, stack: err?.stack})
+        }
     }
 
     render() {

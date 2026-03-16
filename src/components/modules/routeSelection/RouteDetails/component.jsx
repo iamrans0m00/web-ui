@@ -38,13 +38,74 @@ const ErrorRow = styled.div`
     width: 18vw;
     overflow: hidden;
 `
+
+const SurfaceStatusRow = styled.div`
+    font-size: 1.4vh;
+    padding: 0.3vh 0;
+    cursor: ${props => props.expandable ? 'pointer' : 'default'};
+    user-select: none;
+`
+
+const SurfaceStatusText = styled.span`
+    color: ${props => props.available ? '#6ecf6e' : '#999'};
+`
+
+const SurfaceFallback = styled.span`
+    color: #bbb;
+    margin-left: 0.5vw;
+`
+
+const SurfaceGearIcon = styled.span`
+    cursor: pointer;
+    margin-left: 0.3vw;
+    color: #aaa;
+    &:hover { color: #fff; }
+`
+
+const SurfaceBreakdown = styled.div`
+    font-size: 1.2vh;
+    color: #aaa;
+    padding: 0.2vh 0 0.3vh 2vw;
+`
+const SurfaceStatusLine = ({ surfaceCoverage, rfFallbackSurface }) => {
+    const [expanded, setExpanded] = useState(false)
+    const { coveragePercent, breakdown } = surfaceCoverage
+
+    const hasData = coveragePercent > 0
+    const arrow = hasData ? (expanded ? '▾' : '▸') : ''
+    const needsFallback = coveragePercent < 100
+
+    const statusText = hasData
+        ? `Surface data: ${coveragePercent}% of route covered`
+        : 'Surface data: Not available'
+
+    return (
+        <SurfaceStatusRow expandable={hasData} onClick={() => hasData && setExpanded(!expanded)}>
+            <SurfaceStatusText available={hasData}>
+                {arrow} {statusText}
+            </SurfaceStatusText>
+            {needsFallback && (
+                <SurfaceFallback>
+                    · Fallback: {rfFallbackSurface}
+                </SurfaceFallback>
+            )}
+            {expanded && breakdown?.length > 0 && (
+                <SurfaceBreakdown>
+                    {breakdown.map(s => `${s.name} ${s.percent}%`).join(' · ')}
+                </SurfaceBreakdown>
+            )}
+        </SurfaceStatusRow>
+    )
+}
+
 export const RouteDetails = ( {route, markers,segment, startPos,endPos,realityFactor,downloadProgress,convertOngoing, convertSupported,convertProgress,activeRides, convertError,downloadOngoing, downloadError,canStart=true,isOnline=true, requestVideoDir=false,
                                 showLoopOverwrite=false, showNextOverwrite=false,
-                                videoChecking, videoMissing, onVideoSelected,videoDir, 
+                                videoChecking, videoMissing, onVideoSelected,videoDir,
                                 loopOverwrite, nextOverwrite,showWorkout,
                                 totalDistance, totalElevation, xScale, yScale,
                                 showPrev=false,prevRides,onRefresh,onPrevRidesClicked,loading,onChangeVideoDir,
-                                onStart, onCancel,onDownload, onCancelDownload,onConvert,onCancelConvert,onSelectVideoDir, onAddWorkout,updateMarkers, updateStartPos })=>{
+                                onStart, onCancel,onDownload, onCancelDownload,onConvert,onCancelConvert,onSelectVideoDir, onAddWorkout,updateMarkers, updateStartPos,
+                                surfaceCoverage, hasRoadFeel, rfFallbackSurface, rfIntensity, onChangeRfIntensity, onChangeRfFallbackSurface })=>{
 
     
     const [dialogState,setDialogState] = useState(null)
@@ -402,6 +463,12 @@ export const RouteDetails = ( {route, markers,segment, startPos,endPos,realityFa
                     </Column>
 
                 </Row>
+
+                {hasRoadFeel && surfaceCoverage && <SurfaceStatusLine
+                    surfaceCoverage={surfaceCoverage}
+                    rfFallbackSurface={rfFallbackSurface}
+                />}
+
                 <Divider width='90%' />
                 
                 {showSettings && routeDescr?.segments?.length ? 
@@ -412,8 +479,16 @@ export const RouteDetails = ( {route, markers,segment, startPos,endPos,realityFa
                     <EditNumber label='Start at' unit={data.startPos?.unit??totalDistance?.unit??'km'} min={0} max={totalDistance?.value??routeDescr.distance/1000} digits={1} value={data.startPos?.value} maxLength={5} disabled={videoFormat==='avi'} 
                         onValueChange={onStartPosChanged} {...common} /> : null}
                 {showSettings ?
-                    <EditNumber  unit='%' label='Reality Factor' min={0} max={100} digits={0} value={data.realityFactor} maxLength={5} 
+                    <EditNumber  unit='%' label='Reality Factor' min={0} max={100} digits={0} value={data.realityFactor} maxLength={5}
                         onValueChange={onRealityFactorChanged} {...common} />
+                : null}
+                {showSettings && hasRoadFeel ?
+                    <EditNumber  unit='%' label='Road Feel Strength' min={0} max={100} digits={0} value={rfIntensity} maxLength={5}
+                        onValueChange={onChangeRfIntensity} {...common} />
+                : null}
+                {showSettings && hasRoadFeel ?
+                    <SingleSelect label='Fallback Surface' options={['Concrete', 'CattleGrid', 'CobblestonesHard', 'CobblestonesSoft', 'BrickRoad', 'OffRoad', 'Gravel', 'Ice', 'WoodenBoards']}
+                        selected={rfFallbackSurface} onValueChange={onChangeRfFallbackSurface} {...common} align='left' />
                 : null}
 
                 {showLoopOverwrite ?

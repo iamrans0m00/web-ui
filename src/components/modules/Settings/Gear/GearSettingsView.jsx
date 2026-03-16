@@ -68,9 +68,8 @@ const SectionHeader = styled.h3`
 `;
 
 const SURFACE_OPTIONS = [
-    'Road', 'CobblestoneHard', 'CobblestoneEasy', 'BrickRoad',
-    'Gravel', 'GravelLight', 'GravelDeep', 'WoodenPlanks',
-    'Ice', 'Snow', 'Off',
+    'Concrete', 'CattleGrid', 'CobblestonesHard', 'CobblestonesSoft',
+    'BrickRoad', 'OffRoad', 'Gravel', 'Ice', 'WoodenBoards', 'Off',
 ];
 
 const MODE_OPTIONS = ['auto', 'manual'];
@@ -110,7 +109,7 @@ export class GearSettingsView extends React.Component {
 
     render() {
         const {disabled, mode, options=[],settings,logger,
-               hasRoadFeel, rfMode='auto', rfSurface='Road', rfIntensity=100,
+               hasRoadFeel, rfMode='auto', rfSurface='Concrete', rfIntensity=100,
                onChangeRfMode, onChangeRfSurface, onChangeRfIntensity} = this.props??{};
 
         const selected = mode

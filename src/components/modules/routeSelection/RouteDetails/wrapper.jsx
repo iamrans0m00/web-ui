@@ -3,7 +3,7 @@ import { RouteDetails } from "./component"
 import { VideoProcessing } from "../../../../bindings/video"
 import { sleep, valid } from "../../../../utils/coding"
 import { useAppUI } from "../../../../bindings/native-ui"
-import { useActivityList, useOnlineStatusMonitoring, useRouteList, useUserSettings } from "incyclist-services"
+import { useActivityList, useDeviceConfiguration, useOnlineStatusMonitoring, useRouteList, useUserSettings } from "incyclist-services"
 import { EventLogger } from "gd-eventlog"
 import { useUnmountEffect } from "../../../../hooks"
 
@@ -34,6 +34,7 @@ export const RouteDetailsDialog = (props) => {
     const propsRef = useRef()
     const activities = useActivityList()
     const service = useRouteList()
+    const deviceConfig = useDeviceConfiguration()
     const refMounted = useRef(false)
 
     let convertStart
@@ -357,9 +358,56 @@ export const RouteDetailsDialog = (props) => {
     const showPrev = getShowPrev()
     const videoDir = card.getVideoDir()
 
+    // ── Surface coverage for road feel status ──────────────────────────
+    const surfaceCoverage = React.useMemo(() => {
+        const pts = route?.details?.points ?? route?.description?.points
+        if (!pts || pts.length === 0) return null
+
+        let withSurface = 0
+        const counts = {}
+        for (const pt of pts) {
+            if (pt.surface) {
+                withSurface++
+                counts[pt.surface] = (counts[pt.surface] || 0) + 1
+            }
+        }
+        const total = pts.length
+        const coveragePercent = Math.round((withSurface / total) * 100)
+
+        // Build breakdown sorted by frequency
+        const breakdown = Object.entries(counts)
+            .map(([name, count]) => ({ name, percent: Math.round((count / total) * 100) }))
+            .sort((a, b) => b.percent - a.percent)
+
+        return { coveragePercent, breakdown }
+    }, [route?.details?.points, route?.description?.points])
+
+    // Check if selected trainer supports road feel
+    const hasRoadFeel = React.useMemo(() => {
+        try {
+            const adapter = deviceConfig?.getSelected?.('control')
+            return typeof adapter?.setRoadFeel === 'function'
+        } catch { return false }
+    }, [deviceConfig])
+
+    // Get fallback surface and intensity from user prefs
+    const [rfFallbackSurface, setRfFallbackSurface] = useState(userSettings.get('preferences.roadFeel.surface', 'Concrete'))
+    const [rfIntensity, setRfIntensity] = useState(userSettings.get('preferences.roadFeel.intensity', 100))
+
+    const onChangeRfIntensity = useCallback((value) => {
+        setRfIntensity(value)
+        userSettings.set('preferences.roadFeel.intensity', value)
+    }, [userSettings])
+
+    const onChangeRfFallbackSurface = useCallback((value) => {
+        setRfFallbackSurface(value)
+        userSettings.set('preferences.roadFeel.surface', value)
+    }, [userSettings])
+
     const args = {route,totalDistance,totalElevation,xScale,yScale,markers,showLoopOverwrite,showNextOverwrite, ...settings,...convertState,...downloadState, requestVideoDir, convertOngoing:valid(convert), downloadOngoing:valid(download),  convertSupported, ...videoState, isOnline, showWorkout,
                   showPrev,prevRides,loading,videoDir,onChangeVideoDir,
-                 onVideoSelected,videoSelectedError}
+                 onVideoSelected,videoSelectedError,
+                 surfaceCoverage, hasRoadFeel, rfFallbackSurface, rfIntensity, onChangeRfFallbackSurface}
 
     if(!refInitialized.current || !route)
         return null;
@@ -369,6 +417,8 @@ export const RouteDetailsDialog = (props) => {
     onDownload={onDownloadHandler} onCancelDownload={onCancelDownloadHandler} 
     onConvert={onConvertHandler} onCancelConvert={onCancelConvertHandler}
     onPrevRidesClicked={onPrevRidesClicked}
+    onChangeRfIntensity={onChangeRfIntensity}
+    onChangeRfFallbackSurface={onChangeRfFallbackSurface}
     onSelectVideoDir={onSelectVideoDirHandler}
     updateMarkers={updateMarkers}
     updateStartPos={updateStartPos}
