@@ -18,6 +18,16 @@ export class GearSettings extends React.PureComponent {
             drivetrainConfig: null
         }
         this.configChangedHandler = this.onConfigChanged.bind(this)
+        this.onChangeModeHandler = this.onChangeMode.bind(this)
+        this.onChangeSettingHandler = this.onChangeSetting.bind(this)
+        this.onChangeRfModeHandler = this.onChangeRfMode.bind(this)
+        this.onChangeRfSurfaceHandler = this.onChangeRfSurface.bind(this)
+        this.onChangeRfIntensityHandler = this.onChangeRfIntensity.bind(this)
+        this.onChangeDrivetrainTypeHandler = this.onChangeDrivetrainType.bind(this)
+        this.onChangeChainringHandler = this.onChangeChainring.bind(this)
+        this.onChangeCassetteHandler = this.onChangeCassette.bind(this)
+        this.onChangeCustomCogHandler = this.onChangeCustomCog.bind(this)
+        this.onChangeSynchroShiftHandler = this.onChangeSynchroShift.bind(this)
         this.logger = new EventLogger('GearSettings')
     }
 
@@ -225,16 +235,16 @@ export class GearSettings extends React.PureComponent {
             rfIntensity,
             showDrivetrain,
             drivetrainConfig,
-            onChangeMode: this.onChangeMode.bind(this),
-            onChangeSetting: this.onChangeSetting.bind(this),
-            onChangeRfMode: this.onChangeRfMode.bind(this),
-            onChangeRfSurface: this.onChangeRfSurface.bind(this),
-            onChangeRfIntensity: this.onChangeRfIntensity.bind(this),
-            onChangeDrivetrainType: this.onChangeDrivetrainType.bind(this),
-            onChangeChainring: this.onChangeChainring.bind(this),
-            onChangeCassette: this.onChangeCassette.bind(this),
-            onChangeCustomCog: this.onChangeCustomCog.bind(this),
-            onChangeSynchroShift: this.onChangeSynchroShift.bind(this),
+            onChangeMode: this.onChangeModeHandler,
+            onChangeSetting: this.onChangeSettingHandler,
+            onChangeRfMode: this.onChangeRfModeHandler,
+            onChangeRfSurface: this.onChangeRfSurfaceHandler,
+            onChangeRfIntensity: this.onChangeRfIntensityHandler,
+            onChangeDrivetrainType: this.onChangeDrivetrainTypeHandler,
+            onChangeChainring: this.onChangeChainringHandler,
+            onChangeCassette: this.onChangeCassetteHandler,
+            onChangeCustomCog: this.onChangeCustomCogHandler,
+            onChangeSynchroShift: this.onChangeSynchroShiftHandler,
         }
         return (
             <GearSettingsView {...props} />
