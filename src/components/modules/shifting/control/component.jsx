@@ -5,6 +5,7 @@ import { PinIcon, PinSlashIcon } from '@primer/octicons-react'
 
 export const ShiftingControl = ( {
     onPowerUp, onPowerDown,
+    onFrontUp, onFrontDown,
     showHotkeys,
     pinned, onPin, onUnpin,
     justify,
@@ -19,21 +20,30 @@ export const ShiftingControl = ( {
             onPowerDown(val)
     }
 
+    const onFrontInc = () => {
+        if (onFrontUp) onFrontUp()
+    }
+    const onFrontDec = () => {
+        if (onFrontDown) onFrontDown()
+    }
+
     const common = {size:40, color:'white', background:'black', opacity:0.5, showHotkey:showHotkeys}
+    const frontCommon = {size:40, color:'white', background:'#333', opacity:0.5, showHotkey:showHotkeys}
 
     return (
         <Row justify={justify}>
+            {onFrontDown && <WorkoutButton {...frontCommon} id='frontDown' hotkey='Shift+←' text='F↓' onClick={onFrontDec}/>}
             <WorkoutButton {...common} id='dec5' hotkey='Shift+↓' text='-5' onClick={()=>onDec(5)}/>
             <WorkoutButton {...common} id='dec1' hotkey='↓' text='-1'onClick={()=>onDec(1)}/>
             <WorkoutButton {...common} id='inc1' hotkey='↑' text='+1' onClick={()=>onInc(1)}/>
             <WorkoutButton {...common} id='inc5' hotkey='Shift+↑' text='+5' onClick={()=>onInc(5)}/>
-            {pinned ? 
+            {onFrontUp && <WorkoutButton {...frontCommon} id='frontUp' hotkey='Shift+→' text='F↑' onClick={onFrontInc}/>}
+            {pinned ?
                 <WorkoutButton {...common} id='unpin' onClick={onUnpin}><PinSlashIcon/></WorkoutButton> :
                 <WorkoutButton {...common} id='pin' onClick={onPin}><PinIcon/></WorkoutButton>
             }
-            
+
         </Row>
-            
+
     )
 }
-

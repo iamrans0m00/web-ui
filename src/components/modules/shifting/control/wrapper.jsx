@@ -35,7 +35,12 @@ export const ShiftingControl =  ({visible,justify})=> {
         service.adjustPower(true,val>1)
     },[service])
 
-  
+    const onFrontDown = useCallback(() => {
+        service.adjustFrontGear(false)
+    },[service])
+    const onFrontUp = useCallback(() => {
+        service.adjustFrontGear(true)
+    },[service])
 
     const memo =  useMemo(()=> {
         if (!initialized || !visible)
@@ -52,6 +57,8 @@ export const ShiftingControl =  ({visible,justify})=> {
                 justify={justify}
                 onPowerDown={ onPowerDown }
                 onPowerUp={ onPowerUp }
+                onFrontDown={ onFrontDown }
+                onFrontUp={ onFrontUp }
                 onPin={onPin}
                 onUnpin={onUnpin}
 
@@ -60,7 +67,7 @@ export const ShiftingControl =  ({visible,justify})=> {
             </AutoHide >
         </ErrorBoundary>)
         }
-        ,[initialized, justify, onPowerDown, onPowerUp, pinned, showHotkeys, visible])
+        ,[initialized, justify, onPowerDown, onPowerUp, onFrontDown, onFrontUp, pinned, showHotkeys, visible])
     return memo
     
 
