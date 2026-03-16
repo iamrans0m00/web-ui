@@ -4,6 +4,7 @@ import { Property } from '../../../molecules/Settings';
 import { EditNumber, SingleSelect } from '../../../atoms';
 import { EventLogger } from 'gd-eventlog';
 import { AppThemeProvider } from '../../../../theme';
+import { CASSETTE_PRESET_LABELS } from './cassettePresets';
 
 
 const ContentArea = styled.div`
@@ -66,14 +67,6 @@ const SectionHeader = styled.h3`
     border-bottom: 1px solid ${props => props.theme?.dialogContent?.border || '#444'};
     padding-bottom: 0.3em;
 `;
-
-const CASSETTE_PRESETS = [
-    '11-28T 11-speed', '11-32T 11-speed', '11-34T 11-speed',
-    '11-28T 12-speed', '11-34T 12-speed', '11-36T 12-speed',
-    '10-36T 12-speed', '10-44T 12-speed', '10-52T 12-speed',
-    '11-42T 10-speed', '11-36T 10-speed',
-    'Custom'
-]
 
 const SURFACE_OPTIONS = [
     'Concrete', 'CattleGrid', 'CobblestonesHard', 'CobblestonesSoft',
@@ -181,16 +174,18 @@ export class GearSettingsView extends React.Component {
                                 unit='T' {...rfCommon} />
                         ))}
 
-                        <SingleSelect label='Cassette' options={CASSETTE_PRESETS}
+                        <SingleSelect label='Cassette' options={CASSETTE_PRESET_LABELS}
                             selected={drivetrainConfig.cassettePreset || 'Custom'}
                             onValueChange={(v) => onChangeCassette(v)}
                             {...rfCommon} />
 
-                        {(drivetrainConfig.cassettePreset === 'Custom' || !drivetrainConfig.cassettePreset) && (
-                            <div style={{fontSize: '1.2vh', marginTop: '0.5em', marginBottom: '0.5em'}}>
-                                <div style={{marginBottom: '0.3em'}}>Cog teeth: {drivetrainConfig.cassette?.join(', ')}</div>
-                            </div>
-                        )}
+                        {(drivetrainConfig.cassettePreset === 'Custom' || !drivetrainConfig.cassettePreset) && drivetrainConfig.cassette?.map((cog, i) => (
+                            <EditNumber key={`cog-${i}`}
+                                label={`Cog ${i+1}`}
+                                value={cog} min={8} max={60} digits={0}
+                                onValueChange={(v) => onChangeCustomCog(i, v)}
+                                unit='T' {...rfCommon} />
+                        ))}
 
                         {drivetrainConfig.type !== '1x' && (
                             <SingleSelect label='Synchro Shift' options={['Off', 'On']}

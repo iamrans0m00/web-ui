@@ -3,6 +3,7 @@ import {clone} from '../../../../utils/coding'
 import { useDeviceConfiguration, useUserSettings } from 'incyclist-services';
 import { GearSettingsView }  from './GearSettingsView';
 import { EventLogger } from 'gd-eventlog';
+import { getCassetteFromPreset } from './cassettePresets'
 
 const DEFAULT_ROAD_FEEL = { mode: 'auto', surface: 'Concrete', intensity: 100 }
 
@@ -205,20 +206,7 @@ export class GearSettings extends React.PureComponent {
     }
 
     _getCassetteFromPreset(presetLabel) {
-        const PRESETS = {
-            '11-28T 11-speed': [11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 28],
-            '11-32T 11-speed': [11, 12, 13, 14, 16, 18, 20, 22, 25, 28, 32],
-            '11-34T 11-speed': [11, 13, 15, 17, 19, 21, 23, 25, 27, 30, 34],
-            '11-28T 12-speed': [11, 12, 13, 14, 15, 16, 17, 19, 21, 23, 25, 28],
-            '11-34T 12-speed': [11, 13, 15, 17, 19, 21, 23, 25, 27, 30, 32, 34],
-            '11-36T 12-speed': [11, 13, 15, 17, 19, 21, 24, 27, 30, 33, 35, 36],
-            '10-36T 12-speed': [10, 12, 14, 16, 18, 21, 24, 28, 30, 33, 35, 36],
-            '10-44T 12-speed': [10, 12, 14, 16, 18, 21, 24, 28, 32, 36, 40, 44],
-            '10-52T 12-speed': [10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 52],
-            '11-42T 10-speed': [11, 13, 15, 18, 22, 26, 30, 34, 38, 42],
-            '11-36T 10-speed': [11, 13, 15, 17, 19, 21, 24, 28, 32, 36],
-        }
-        return PRESETS[presetLabel] || [11, 13, 15, 17, 19, 21, 23, 25, 27, 30, 32, 34]
+        return getCassetteFromPreset(presetLabel)
     }
 
     render() {
