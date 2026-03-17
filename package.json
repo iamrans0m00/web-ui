@@ -27,7 +27,7 @@
   "scripts": {
     "postversion": "git push --tags",
     "dev": "vite  --host",
-    "start": "PROD=true vite --host",
+    "start": "cross-env PROD=true vite --host",
     "build": "vite build",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
@@ -58,6 +58,7 @@
     "@vitest/browser-playwright": "^4.0.18",
     "@vitest/coverage-v8": "^4.0.18",
     "buffer": "^6.0.3",
+    "cross-env": "^10.1.0",
     "playwright": "^1.58.2",
     "prop-types": "^15.8.1",
     "storybook": "^10.2.8",

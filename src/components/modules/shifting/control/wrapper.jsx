@@ -12,11 +12,11 @@ export const ShiftingControl =  ({visible,justify})=> {
     const [showHotkeys,setShowHotkeys] = useState(true)
     const [initialized,setInitialized] = useState(false)
     const [pinned,setPinned] = useState(false)
-    
+
 
     useEffect( ()=>{
         if (initialized)
-            return;        
+            return;
         setInitialized(true)
     },[initialized])
 
@@ -35,7 +35,9 @@ export const ShiftingControl =  ({visible,justify})=> {
         service.adjustPower(true,val>1)
     },[service])
 
-    const hasFrontShift = typeof service?.adjustFrontGear === 'function'
+    // Query actual shifting mode and drivetrain type from the service
+    const shiftingInfo = service?.getShiftingInfo?.() ?? { isNatural: false, hasFrontShift: false }
+    const { isNatural, hasFrontShift } = shiftingInfo
 
     const onFrontDown = useCallback(() => {
         service.adjustFrontGear?.(false)
@@ -57,6 +59,7 @@ export const ShiftingControl =  ({visible,justify})=> {
                 showHotkeys={showHotkeys}
                 pinned={pinned}
                 justify={justify}
+                naturalMode={isNatural}
                 onPowerDown={ onPowerDown }
                 onPowerUp={ onPowerUp }
                 onFrontDown={ hasFrontShift ? onFrontDown : undefined }
@@ -69,8 +72,8 @@ export const ShiftingControl =  ({visible,justify})=> {
             </AutoHide >
         </ErrorBoundary>)
         }
-        ,[initialized, justify, onPowerDown, onPowerUp, hasFrontShift, onFrontDown, onFrontUp, pinned, showHotkeys, visible])
+        ,[initialized, justify, onPowerDown, onPowerUp, isNatural, hasFrontShift, onFrontDown, onFrontUp, pinned, showHotkeys, visible])
     return memo
-    
+
 
 }

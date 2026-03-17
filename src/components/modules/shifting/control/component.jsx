@@ -9,6 +9,7 @@ export const ShiftingControl = ( {
     showHotkeys,
     pinned, onPin, onUnpin,
     justify,
+    naturalMode,
     }) => {
 
     const onInc = (val) => {
@@ -33,10 +34,10 @@ export const ShiftingControl = ( {
     return (
         <Row justify={justify}>
             {onFrontDown && <WorkoutButton {...frontCommon} id='frontDown' hotkey='Shift+←' text='F↓' onClick={onFrontDec}/>}
-            <WorkoutButton {...common} id='dec5' hotkey='Shift+↓' text='-5' onClick={()=>onDec(5)}/>
-            <WorkoutButton {...common} id='dec1' hotkey='↓' text='-1'onClick={()=>onDec(1)}/>
-            <WorkoutButton {...common} id='inc1' hotkey='↑' text='+1' onClick={()=>onInc(1)}/>
-            <WorkoutButton {...common} id='inc5' hotkey='Shift+↑' text='+5' onClick={()=>onInc(5)}/>
+            {!naturalMode && <WorkoutButton {...common} id='dec5' hotkey='Shift+↓' text='-5' onClick={()=>onDec(5)}/>}
+            <WorkoutButton {...common} id='dec1' hotkey='↓' text={naturalMode ? 'Easier' : '-1'} onClick={()=>onDec(1)}/>
+            <WorkoutButton {...common} id='inc1' hotkey='↑' text={naturalMode ? 'Harder' : '+1'} onClick={()=>onInc(1)}/>
+            {!naturalMode && <WorkoutButton {...common} id='inc5' hotkey='Shift+↑' text='+5' onClick={()=>onInc(5)}/>}
             {onFrontUp && <WorkoutButton {...frontCommon} id='frontUp' hotkey='Shift+→' text='F↑' onClick={onFrontInc}/>}
             {pinned ?
                 <WorkoutButton {...common} id='unpin' onClick={onUnpin}><PinSlashIcon/></WorkoutButton> :

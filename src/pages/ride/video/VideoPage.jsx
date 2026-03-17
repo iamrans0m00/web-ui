@@ -28,6 +28,11 @@ export const VideoRidePage = ( { route, state,initialized,startOverlayProps= {},
 
     // time, distance, speed, power, slope, heartrate, cadence
     const dbWidth = 50/7*(dbColumns??7)
+    // Center dashboard between map (20vw) and elevation (85vw)
+    const mapRight = map?.show ? 20 : 0
+    const elevLeft = upcomingElevation?.show ? 85 : 100
+    const availableWidth = elevLeft - mapRight
+    const dbLeft = `${mapRight + (availableWidth - dbWidth) / 2}vw`
     const isStarting = state==='Starting' || state==='Idle'
    
 
@@ -98,10 +103,10 @@ export const VideoRidePage = ( { route, state,initialized,startOverlayProps= {},
                         {/* overlays */}
                         <RidePageItems visible={true} width='100%' height='100%' zIndex={1}  >
                             {/* dashboards and controls */}
-                            <DynamicRideDashboard visible={showDashboard} scheme='light'fold='top-right' foldId='gpx-ride-dashboard' opacity={1.0}  height={'10vh'} top={0} left={`${(100-dbWidth)/2}vw`} width={`${dbWidth}vw`}  />
+                            <DynamicRideDashboard visible={showDashboard} scheme='light'fold='top-right' foldId='gpx-ride-dashboard' opacity={1.0}  height={'10vh'} top={0} left={dbLeft} width={`${dbWidth}vw`}  />
                             <ShiftingControl visible={showShiftingButtons} background='none' top={'calc(10vh + 10px);'}  justify='center' onToggleMode={ onToggleCyclingMode} />
-                            <DynamicWorkoutDashboard visible={showWorkout} showSlope={false} background='none' scheme='light' opacity={1.0}  height={'10vh'} top={'10vh'} left={`${(100-dbWidth)/2}vw`} width={`${dbWidth}vw`} />                            
-                            <WorkoutControl visible={showWorkout} background='none' top={'calc(20vh + 10px);'} left={`${(100-dbWidth)/2}vw`} onToggleMode={ onToggleCyclingMode}/>
+                            <DynamicWorkoutDashboard visible={showWorkout} showSlope={false} background='none' scheme='light' opacity={1.0}  height={'10vh'} top={'10vh'} left={dbLeft} width={`${dbWidth}vw`} />
+                            <WorkoutControl visible={showWorkout} background='none' top={'calc(20vh + 10px);'} left={dbLeft} onToggleMode={ onToggleCyclingMode}/>
                             <RouteOptions visible={!isStarting} top='65vh' left='26vw' height='35vh' width='48vw'
                                 transparent={true} pinned={false} settings={true} screenshot={true}
                                 onScreenshot={onScreenshot} onSettings={onSettings}/>           

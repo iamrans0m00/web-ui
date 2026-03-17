@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Gear Display Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1a1a2e; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+
+  h1 { font-size: 18px; color: #888; margin-bottom: 30px; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+  h2 { font-size: 14px; color: #6ecf6e; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+
+  .options { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; }
+  .option-card { background: #16213e; border-radius: 12px; padding: 20px; width: 340px; border: 1px solid #333; }
+
+  /* Simulated ride background */
+  .ride-context { background: #111; border-radius: 8px; padding: 16px; margin-top: 10px; position: relative; }
+  .ride-label { position: absolute; top: 6px; right: 10px; font-size: 9px; color: #555; }
+
+  /* Option 1: Cassette position */
+  .gear-position { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .gear-pos-num { font-size: 36px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+  .gear-pos-slash { font-size: 20px; color: #555; }
+  .gear-pos-total { font-size: 20px; color: #666; }
+  .front-indicator { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+  .front-ring { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #444; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #666; }
+  .front-ring.active { border-color: #6ecf6e; color: #6ecf6e; background: rgba(110,207,110,0.1); }
+
+  /* Option 2: Tooth count */
+  .gear-teeth { text-align: center; }
+  .teeth-display { font-size: 32px; font-weight: 700; letter-spacing: 2px; }
+  .teeth-chain { color: #6ecf6e; }
+  .teeth-x { color: #555; font-size: 22px; margin: 0 4px; }
+  .teeth-cog { color: #fff; }
+  .teeth-label { font-size: 10px; color: #555; margin-top: 4px; display: flex; justify-content: center; gap: 40px; }
+
+  /* Option 3: Visual cassette */
+  .visual-cassette { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .cassette-graphic { display: flex; align-items: center; gap: 2px; }
+  .cog { border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; font-size: 7px; color: #666; transition: all 0.2s; }
+  .cog.active { background: #6ecf6e; color: #111; font-weight: 700; }
+  .chainring-graphic { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .chainring { border-radius: 50%; border: 2px solid #444; display: flex; align-items: center; justify-content: center; font-size: 8px; color: #555; }
+  .chainring.active { border-color: #6ecf6e; color: #6ecf6e; }
+  .gear-info-text { text-align: center; margin-top: 6px; font-size: 11px; color: #888; }
+  .gear-ratio-val { color: #6ecf6e; font-weight: 600; }
+
+  /* Shift buttons */
+  .shift-buttons { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+  .shift-btn { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid #444; color: #aaa; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .shift-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+  .shift-btn.front { background: rgba(110,207,110,0.1); border-color: #6ecf6e44; color: #6ecf6e; font-size: 9px; }
+
+  /* 1x mode label */
+  .mode-tag { display: inline-block; font-size: 9px; background: #333; color: #aaa; padding: 2px 8px; border-radius: 10px; margin-bottom: 8px; }
+
+  .divider { border: none; border-top: 1px solid #333; margin: 16px 0; }
+
+  /* Section labels */
+  .section-title { font-size: 11px; color: #555; text-align: center; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<h1>Virtual Shifting — Gear Display Options</h1>
+
+<div class="options">
+
+  <!-- OPTION 1: Cassette Position -->
+  <div class="option-card">
+    <h2>Option 1 — Cassette Position</h2>
+    <div class="ride-context">
+      <div class="ride-label">during ride</div>
+
+      <div class="section-title">1x Mode (12-speed)</div>
+      <div class="gear-position">
+        <span class="gear-pos-num">7</span>
+        <span class="gear-pos-slash">/</span>
+        <span class="gear-pos-total">12</span>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section-title">2x Mode (2×12)</div>
+      <div class="gear-position">
+        <span class="gear-pos-num">7</span>
+        <span class="gear-pos-slash">/</span>
+        <span class="gear-pos-total">12</span>
+      </div>
+      <div class="front-indicator">
+        <div class="front-ring">34</div>
+        <div class="front-ring active">50</div>
+      </div>
+
+      <div class="shift-buttons">
+        <div class="shift-btn">−1</div>
+        <div class="shift-btn">+1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTION 2: Tooth Count -->
+  <div class="option-card">
+    <h2>Option 2 — Chainring × Cog</h2>
+    <div class="ride-context">
+      <div class="ride-label">during ride</div>
+
+      <div class="section-title">1x Mode</div>
+      <div class="gear-teeth">
+        <div class="teeth-display">
+          <span class="teeth-cog">21T</span>
+        </div>
+        <div class="teeth-label">
+          <span>Gear 7/12</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section-title">2x Mode</div>
+      <div class="gear-teeth">
+        <div class="teeth-display">
+          <span class="teeth-chain">50</span>
+          <span class="teeth-x">×</span>
+          <span class="teeth-cog">21</span>
+        </div>
+        <div class="teeth-label">
+          <span>chainring</span>
+          <span>cog</span>
+        </div>
+      </div>
+
+      <div class="shift-buttons">
+        <div class="shift-btn">−1</div>
+        <div class="shift-btn">+1</div>
+        <div class="shift-btn front">▼F</div>
+        <div class="shift-btn front">▲F</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTION 3: Visual Cassette -->
+  <div class="option-card">
+    <h2>Option 3 — Visual + Numbers</h2>
+    <div class="ride-context">
+      <div class="ride-label">during ride</div>
+
+      <div class="section-title">1x Mode (40T × 11-36T 12-speed)</div>
+      <div class="visual-cassette">
+        <div class="cassette-graphic">
+          <div class="cog" style="width:16px;height:16px;">11</div>
+          <div class="cog" style="width:17px;height:17px;">13</div>
+          <div class="cog" style="width:18px;height:18px;">15</div>
+          <div class="cog" style="width:20px;height:20px;">17</div>
+          <div class="cog" style="width:22px;height:22px;">19</div>
+          <div class="cog" style="width:24px;height:24px;">21</div>
+          <div class="cog active" style="width:26px;height:26px;">24</div>
+          <div class="cog" style="width:27px;height:27px;">27</div>
+          <div class="cog" style="width:29px;height:29px;">30</div>
+          <div class="cog" style="width:30px;height:30px;">32</div>
+          <div class="cog" style="width:31px;height:31px;">34</div>
+          <div class="cog" style="width:33px;height:33px;">36</div>
+        </div>
+      </div>
+      <div class="gear-info-text">
+        40 × 24 &nbsp;·&nbsp; Ratio: <span class="gear-ratio-val">1.67</span> &nbsp;·&nbsp; Gear 7/12
+      </div>
+
+      <hr class="divider">
+
+      <div class="section-title">2x Mode (50/34T × 11-34T 12-speed)</div>
+      <div class="visual-cassette">
+        <div class="chainring-graphic">
+          <div class="chainring" style="width:24px;height:24px;">34</div>
+          <div class="chainring active" style="width:32px;height:32px;">50</div>
+        </div>
+        <div class="cassette-graphic">
+          <div class="cog" style="width:16px;height:16px;">11</div>
+          <div class="cog" style="width:17px;height:17px;">13</div>
+          <div class="cog" style="width:19px;height:19px;">15</div>
+          <div class="cog" style="width:21px;height:21px;">17</div>
+          <div class="cog" style="width:22px;height:22px;">19</div>
+          <div class="cog active" style="width:24px;height:24px;">21</div>
+          <div class="cog" style="width:26px;height:26px;">24</div>
+          <div class="cog" style="width:27px;height:27px;">27</div>
+          <div class="cog" style="width:29px;height:29px;">30</div>
+          <div class="cog" style="width:30px;height:30px;">32</div>
+          <div class="cog" style="width:31px;height:31px;">34</div>
+        </div>
+      </div>
+      <div class="gear-info-text">
+        50 × 21 &nbsp;·&nbsp; Ratio: <span class="gear-ratio-val">2.38</span> &nbsp;·&nbsp; Gear 6/11
+      </div>
+
+      <div class="shift-buttons">
+        <div class="shift-btn">−1</div>
+        <div class="shift-btn">+1</div>
+        <div class="shift-btn front">▼F</div>
+        <div class="shift-btn front">▲F</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
