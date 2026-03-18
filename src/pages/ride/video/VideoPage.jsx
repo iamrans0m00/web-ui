@@ -10,6 +10,7 @@ import { WorkoutControl } from "../../../components/modules/workout/control";
 import { PrevRides } from "../../../components/modules/Ride/lists/PreviousRides";
 import { InfoText } from "../../../components/molecules";
 import { ShiftingControl } from "../../../components/modules/shifting/control";
+import { GearOverlay } from "../../../components/modules/shifting/overlay";
 
 
 export const PAGE_ID = 'Ride'
@@ -105,6 +106,7 @@ export const VideoRidePage = ( { route, state,initialized,startOverlayProps= {},
                             {/* dashboards and controls */}
                             <DynamicRideDashboard visible={showDashboard} scheme='light'fold='top-right' foldId='gpx-ride-dashboard' opacity={1.0}  height={'10vh'} top={0} left={dbLeft} width={`${dbWidth}vw`}  />
                             <ShiftingControl visible={showShiftingButtons} background='none' top={'calc(10vh + 10px);'}  justify='center' onToggleMode={ onToggleCyclingMode} />
+                            <GearOverlay visible={showDashboard} />
                             <DynamicWorkoutDashboard visible={showWorkout} showSlope={false} background='none' scheme='light' opacity={1.0}  height={'10vh'} top={'10vh'} left={dbLeft} width={`${dbWidth}vw`} />
                             <WorkoutControl visible={showWorkout} background='none' top={'calc(20vh + 10px);'} left={dbLeft} onToggleMode={ onToggleCyclingMode}/>
                             <RouteOptions visible={!isStarting} top='65vh' left='26vw' height='35vh' width='48vw'
